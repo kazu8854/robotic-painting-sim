@@ -8,7 +8,7 @@
 
 ```powershell
 $env:OMNI_KIT_ACCEPT_EULA="yes"
-D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\compare_demo.py
+D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\run\compare_demo.py
 ```
 
 ### 動画録画付き
@@ -18,10 +18,10 @@ D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\compare_demo.py
 D:\miniforge3\envs\isaaclab\python.exe -m pip install opencv-python
 
 # 録画（GUI付き + mp4保存）
-D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\compare_demo.py --record --output D:\isaaclab-project\compare_demo.mp4
+D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\run\compare_demo.py --record --output D:\isaaclab-project\compare_demo.mp4
 
 # headless 録画（GUI なし、mp4 だけ生成）
-D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\compare_demo.py --record --headless --output D:\isaaclab-project\compare_demo.mp4
+D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\run\compare_demo.py --record --headless --output D:\isaaclab-project\compare_demo.mp4
 ```
 
 ### オプション一覧

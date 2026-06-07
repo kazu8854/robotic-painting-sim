@@ -11,7 +11,7 @@ Usage:
 import sys, os, argparse
 sys.stdout.reconfigure(line_buffering=True)
 os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "yes")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--record", action="store_true", help="Save mp4 video")

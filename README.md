@@ -46,16 +46,16 @@ robotic-painting-sim/
 $env:OMNI_KIT_ACCEPT_EULA="yes"
 
 # 学習（headless, RTX 4060 で 2-3 時間）
-D:\miniforge3\envs\isaaclab\python.exe train.py --headless --max_iterations=300
+D:\miniforge3\envs\isaaclab\python.exe run/train.py --headless --max_iterations=300
 
 # 比較デモ（学習前 vs 学習後）
-D:\miniforge3\envs\isaaclab\python.exe compare_demo.py
+D:\miniforge3\envs\isaaclab\python.exe run/compare_demo.py
 
 # 比較デモ + 動画録画
-D:\miniforge3\envs\isaaclab\python.exe compare_demo.py --record
+D:\miniforge3\envs\isaaclab\python.exe run/compare_demo.py --record
 
 # headless で動画だけ生成
-D:\miniforge3\envs\isaaclab\python.exe compare_demo.py --record --headless --output result.mp4
+D:\miniforge3\envs\isaaclab\python.exe run/compare_demo.py --record --headless --output result.mp4
 ```
 
 録画には `opencv-python` が必要:

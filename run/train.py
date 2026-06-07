@@ -7,7 +7,7 @@ Usage:
 """
 import argparse, sys, os
 os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "yes")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from isaacsim import SimulationApp
 

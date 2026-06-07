@@ -108,7 +108,7 @@ cd robotic-painting-sim
 
 # 学習実行（headless）
 # g5.xlarge なら num_envs=256 が余裕で動く
-python train.py --headless --num_envs=256 --max_iterations=300
+python run/train.py --headless --num_envs=256 --max_iterations=300
 
 # → 約1〜2時間で完了
 # → checkpoints/paint_roller_trained.pt が生成される
@@ -172,7 +172,7 @@ export OMNI_KIT_ACCEPT_EULA=yes
 # --- Clone & Train ---
 git clone https://github.com/<your-username>/robotic-painting-sim.git
 cd robotic-painting-sim
-python train.py --headless --num_envs=256 --max_iterations=300
+python run/train.py --headless --num_envs=256 --max_iterations=300
 
 echo "Done! Model saved at: checkpoints/paint_roller_trained.pt"
 ```
@@ -196,7 +196,7 @@ echo "Done! Model saved at: checkpoints/paint_roller_trained.pt"
 tmux new -s train
 conda activate isaaclab
 cd robotic-painting-sim
-python train.py --headless --num_envs=256 --max_iterations=300
+python run/train.py --headless --num_envs=256 --max_iterations=300
 
 # デタッチ: Ctrl+B → D
 # 再接続: tmux attach -t train
