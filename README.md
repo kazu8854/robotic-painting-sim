@@ -7,6 +7,14 @@ Built on NVIDIA Isaac Sim + Isaac Lab.
 
 ---
 
+## デモ動画
+
+https://github.com/kazu8854/robotic-painting-sim/blob/main/media/demo.mp4
+
+左: ランダム（学習前） / 右: 学習済みポリシー
+
+---
+
 ## 構成
 
 ```
