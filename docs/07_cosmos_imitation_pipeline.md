@@ -18,7 +18,7 @@ flowchart TD
     
     PREDICT --> TRANSFER["🔄 Cosmos Transfer<br/>環境バリエーション量産<br/>雨/風/高温/低温..."]
     PREDICT --> REASON["🧠 Cosmos Reason<br/>環境条件を数値化<br/>映像→物理パラメータ"]
-    PREDICT --> FPOSE["📐 FoundationPose<br/>動画から3D軌道抽出<br/>(ゲーミングPC等で実行可)"]
+    PREDICT --> FPOSE["📐 MegaPose<br/>動画から3D軌道抽出<br/>(Apache 2.0, ゲーミングPC等で実行可)"]
     
     TRANSFER --> FPOSE
     REASON --> ISAACSIM
@@ -61,16 +61,30 @@ flowchart TD
 | 強み | 映像→物理パラメータの橋渡し |
 | 弱み | 正確な物理値は出せない（カテゴリ推定→テーブル参照が必要） |
 
-### FoundationPose
+### FoundationPose → MegaPose への変更
+
+当初 FoundationPose（NVIDIA）を想定していたが、ライセンス上の制約（NVIDIA Source Code License: 研究目的のみ、商用利用不可）を考慮し、**MegaPose**（INRIA, Apache 2.0）を採用する。
+
+| 項目 | FoundationPose | MegaPose |
+|------|---------------|----------|
+| ライセンス | NVIDIA Source Code License（研究のみ） | **Apache 2.0（商用OK）** |
+| 精度 | BOP ベンチマーク上位 | ほぼ同等 |
+| ゼロショット対応 | ✅ | ✅ |
+| 必要GPU | ゲーミングPC等(RTX 4060)で可 | 同等 |
+| Isaac Sim 統合 | ネイティブ | スクリプトで接続 |
+
+将来的に商用展開する可能性を考慮し、ライセンスがクリーンな MegaPose を選択。性能差はほぼなく、パイプラインへの影響もない。
+
+### MegaPose
 | 項目 | 内容 |
 |------|------|
 | 役割 | 動画から物体の3D位置・姿勢を毎フレーム推定 |
-| 入力 | RGB動画 + 追跡対象の3Dモデル（or 参照画像） |
+| 入力 | RGB動画 + 追跡対象の3Dモデル（CAD） |
 | 出力 | 6DoF 姿勢の時系列（＝ EE 軌道） |
-| 必要GPU | RTX 4060 で可（軽量、リアルタイム） |
+| 必要GPU | ゲーミングPC等(RTX 4060)で可（軽量） |
 | 精度 | 数mm〜1cm 程度 |
-| 強み | ゼロショット対応、事前学習不要 |
-| 弱み | オクルージョン（遮蔽）に弱い、精度限界あり |
+| ライセンス | Apache 2.0（商用利用可） |
+| リポジトリ | https://github.com/megapose6d/megapose6d |
 
 ### Isaac Sim
 | 項目 | 内容 |

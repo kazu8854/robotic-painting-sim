@@ -27,7 +27,7 @@
 | ツール | ライセンス | 商用利用 | 備考 |
 |--------|----------|---------|------|
 | NVIDIA Cosmos | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) | 条件付き | オープンだが NVIDIA 利用規約に従う |
-| FoundationPose | [NVIDIA Source Code License](https://github.com/NVlabs/FoundationPose/blob/main/LICENSE) | 研究目的のみ | 商用利用は要問合せ |
+| MegaPose | Apache 2.0 | ✅ | 6DoF 姿勢推定。FoundationPose の代替（ライセンスがクリーン） |
 | Robomimic | MIT | ✅ | 模倣学習フレームワーク |
 
 ## 注意事項
