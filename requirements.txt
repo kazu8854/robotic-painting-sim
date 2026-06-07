@@ -1,0 +1,7 @@
+# Core dependencies (Isaac Lab handles Isaac Sim internally)
+isaaclab[isaacsim,all]==2.3.2.post1
+torch==2.7.0
+torchvision==0.22.0
+skrl==2.1.0
+h5py==3.10.0
+setuptools<71
