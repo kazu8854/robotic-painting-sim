@@ -273,7 +273,7 @@ spawn=sim_utils.CylinderCfg(
 ```bash
 # tmux を使う
 tmux new -s train
-python train_simple.py --headless --num_envs=256 --max_iterations=300
+python train.py --headless --num_envs=256 --max_iterations=300
 # Ctrl+B → D でデタッチ
 # tmux attach -t train で再接続
 ```

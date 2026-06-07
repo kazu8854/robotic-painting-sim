@@ -17,7 +17,7 @@ robotic-painting-sim/
 │   ├── paint_roller_cfg.py          ← フル版設定（トルク制御）
 │   └── paint_roller_env.py          ← フル版環境
 │
-├── train_simple.py                  ← 学習スクリプト（PPO, skrl）
+├── train.py                  ← 学習スクリプト（PPO, skrl）
 ├── compare_demo.py                  ← 比較デモ（ランダム vs 学習済み）
 │
 ├── assets/
@@ -46,7 +46,7 @@ robotic-painting-sim/
 $env:OMNI_KIT_ACCEPT_EULA="yes"
 
 # 学習（headless, RTX 4060 で 2-3 時間）
-D:\miniforge3\envs\isaaclab\python.exe train_simple.py --headless --max_iterations=300
+D:\miniforge3\envs\isaaclab\python.exe train.py --headless --max_iterations=300
 
 # 比較デモ（学習前 vs 学習後）
 D:\miniforge3\envs\isaaclab\python.exe compare_demo.py

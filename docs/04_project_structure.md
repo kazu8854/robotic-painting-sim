@@ -20,7 +20,7 @@ issac-sim-test/
 │   │   └── paint_roller_simple_env.py    ← 環境本体（位置制御・簡易版）★実行用
 │   │
 │   ├── train.py                          ← 学習スクリプト（トルク制御版、旧）
-│   ├── train_simple.py                   ← 学習スクリプト（簡易版）★実行用
+│   ├── train.py                   ← 学習スクリプト（簡易版）★実行用
 │   ├── compare_demo.py                   ← 比較デモ（ランダム vs 学習済み）
 │   │
 │   ├── assets/
@@ -50,7 +50,7 @@ issac-sim-test/
 
 ### Windows側 (`D:\isaaclab-project\`)
 - **Isaac Sim の実行**（GPU + Vulkan が必要）
-- **学習の実行** (`train_simple.py --headless`)
+- **学習の実行** (`train.py --headless`)
 - **GUI デモ** (`run_gui3.py`, `compare_demo.py`)
 - **チェックポイント保存** (`checkpoints/`)
 
@@ -60,11 +60,11 @@ issac-sim-test/
 
 ```bash
 # 全体コピー（初回 or 大幅変更時）
-cp -r ~/issac-sim-test/issac-sim/{tasks,assets,train_simple.py,compare_demo.py,docs} /mnt/d/isaaclab-project/
+cp -r ~/issac-sim-test/issac-sim/{tasks,assets,train.py,compare_demo.py,docs} /mnt/d/isaaclab-project/
 
 # 個別コピー（環境ファイル変更時）
 cp ~/issac-sim-test/issac-sim/tasks/paint_roller/*.py /mnt/d/isaaclab-project/tasks/paint_roller/
-cp ~/issac-sim-test/issac-sim/train_simple.py /mnt/d/isaaclab-project/
+cp ~/issac-sim-test/issac-sim/train.py /mnt/d/isaaclab-project/
 ```
 
 ---
@@ -89,7 +89,7 @@ D:\isaaclab-project\
 │   └── paint_roller_simple_env.py
 ├── assets/
 │   └── paint_roller_tool.usd        （簡易版では未使用だが共有用に残す）
-├── train_simple.py
+├── train.py
 ├── compare_demo.py
 ├── run_gui3.py
 └── checkpoints/                      （学習後に自動生成）

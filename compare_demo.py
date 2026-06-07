@@ -83,7 +83,7 @@ if os.path.exists(checkpoint_path):
     print("Loaded trained policy!", flush=True)
 else:
     print(f"No checkpoint found at {checkpoint_path}. All envs will use random actions.", flush=True)
-    print("Run train_simple.py first to get a trained model.", flush=True)
+    print("Run train.py first to get a trained model.", flush=True)
 
 print("\nComparison running:", flush=True)
 print("  Env 0-1: RANDOM (untrained)", flush=True)
@@ -128,13 +128,19 @@ while app.is_running() and step < args.steps:
     # Capture frame
     if args.record and video_writer is not None:
         try:
-            from omni.isaac.core.utils.viewports import get_viewport_rendering_image
-            frame = get_viewport_rendering_image()
+            import omni.kit.viewport.utility as vp_util
+            viewport = vp_util.get_active_viewport()
+            import asyncio
+            frame = asyncio.get_event_loop().run_until_complete(
+                viewport.schedule_capture({"format": "raw"}).wait_for_result()
+            )
             if frame is not None:
-                frame_bgr = cv2.cvtColor(np.array(frame), cv2.COLOR_RGB2BGR)
+                import numpy as np
+                frame_np = np.frombuffer(frame, dtype=np.uint8).reshape(810, 1440, 4)[:, :, :3]
+                frame_bgr = cv2.cvtColor(frame_np, cv2.COLOR_RGB2BGR)
                 video_writer.write(frame_bgr)
         except Exception:
-            pass  # skip frame on error
+            pass
 
     step += 1
     if step % 300 == 0:

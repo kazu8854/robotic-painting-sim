@@ -1,34 +1,25 @@
-"""Train a paint roller policy using PPO (via skrl or rsl_rl).
+"""Train paint roller policy using PPO (skrl 2.1.0).
 
 Usage:
-    # headless (fast, RTX 4060 friendly)
-    python train.py --num_envs=64 --headless
-
-    # with viewer
-    python train.py --num_envs=16
+    python train.py --headless --max_iterations=300
+    python train.py --headless --num_envs=256 --max_iterations=500
+    python train.py --num_envs=16  # with GUI
 """
-
-import argparse
-import sys
-import os
-
+import argparse, sys, os
 os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "yes")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from isaacsim import SimulationApp
 
 def main():
-    parser = argparse.ArgumentParser(description="Train Paint Roller RL Policy")
+    parser = argparse.ArgumentParser()
     parser.add_argument("--num_envs", type=int, default=64)
     parser.add_argument("--headless", action="store_true")
-    parser.add_argument("--max_iterations", type=int, default=1000)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--max_iterations", type=int, default=300)
     args = parser.parse_args()
 
-    # Launch sim
-    simulation_app = SimulationApp({"headless": args.headless})
+    app = SimulationApp({"headless": args.headless})
 
-    # Set asset root (required for downloading robot USD files from AWS)
     import carb
     carb.settings.get_settings().set(
         "/persistent/isaac/asset_root/cloud",
@@ -37,134 +28,100 @@ def main():
 
     import torch
     import gymnasium as gym
+    import tasks.paint_roller.register  # noqa
 
-    # Register our environment
-    import tasks.paint_roller.register  # noqa: F401
+    from tasks.paint_roller import PaintRollerSimpleCfg
 
-    from tasks.paint_roller import PaintRollerEnvCfg
-
-    # Override num_envs
-    cfg = PaintRollerEnvCfg()
+    cfg = PaintRollerSimpleCfg()
     cfg.scene.num_envs = args.num_envs
 
-    # Create environment
-    env = gym.make("Isaac-PaintRoller-Direct-v0", cfg=cfg)
+    env = gym.make("Isaac-PaintRoller-Simple-v0", cfg=cfg)
 
-    print("=" * 60)
-    print("Paint Roller RL Training")
-    print(f"  Environments: {args.num_envs}")
-    print(f"  Headless: {args.headless}")
-    print(f"  Max iterations: {args.max_iterations}")
-    print(f"  Observation space: {env.observation_space}")
-    print(f"  Action space: {env.action_space}")
-    print("=" * 60)
+    print("=" * 50)
+    print(f"Paint Roller Simple - Training")
+    print(f"  Envs: {args.num_envs}, Iterations: {args.max_iterations}")
+    print(f"  Obs: {env.observation_space}, Act: {env.action_space}")
+    print("=" * 50)
 
-    # --- Training with skrl (PPO) ---
-    try:
-        from skrl.agents.torch.ppo import PPO, PPO_DEFAULT_CONFIG
-        from skrl.envs.wrappers.torch import wrap_env
-        from skrl.memories.torch import RandomMemory
-        from skrl.models.torch import DeterministicMixin, GaussianMixin, Model
-        from skrl.trainers.torch import SequentialTrainer
+    from skrl.agents.torch.ppo import PPO
+    from skrl.envs.wrappers.torch import wrap_env
+    from skrl.memories.torch import RandomMemory
+    from skrl.models.torch import DeterministicMixin, GaussianMixin, Model
+    from skrl.trainers.torch import SequentialTrainer
 
-        # Wrap environment
-        env = wrap_env(env)
+    env = wrap_env(env)
+    device = "cuda:0"
 
-        # Define models
-        class Policy(GaussianMixin, Model):
-            def __init__(self, observation_space, action_space, device, **kwargs):
-                Model.__init__(self, observation_space, action_space, device)
-                GaussianMixin.__init__(self, min_log_std=-20, max_log_std=2)
-                self.net = torch.nn.Sequential(
-                    torch.nn.Linear(self.num_observations, 256),
-                    torch.nn.ELU(),
-                    torch.nn.Linear(256, 128),
-                    torch.nn.ELU(),
-                    torch.nn.Linear(128, self.num_actions),
-                )
-                self.log_std_parameter = torch.nn.Parameter(torch.zeros(self.num_actions))
+    class Policy(GaussianMixin, Model):
+        def __init__(self, observation_space, action_space, device, **kwargs):
+            Model.__init__(self, observation_space=observation_space, action_space=action_space, device=device)
+            GaussianMixin.__init__(self, min_log_std=-5, max_log_std=1)
+            self.net = torch.nn.Sequential(
+                torch.nn.Linear(self.num_observations, 128),
+                torch.nn.ELU(),
+                torch.nn.Linear(128, 64),
+                torch.nn.ELU(),
+                torch.nn.Linear(64, self.num_actions),
+            )
+            self.log_std_parameter = torch.nn.Parameter(torch.zeros(self.num_actions))
 
-            def compute(self, inputs, role):
-                return self.net(inputs["states"]), self.log_std_parameter, {}
+        def compute(self, inputs, role):
+            return self.net(inputs["observations"]), {"log_std": self.log_std_parameter}
 
-        class Value(DeterministicMixin, Model):
-            def __init__(self, observation_space, action_space, device, **kwargs):
-                Model.__init__(self, observation_space, action_space, device)
-                DeterministicMixin.__init__(self)
-                self.net = torch.nn.Sequential(
-                    torch.nn.Linear(self.num_observations, 256),
-                    torch.nn.ELU(),
-                    torch.nn.Linear(256, 128),
-                    torch.nn.ELU(),
-                    torch.nn.Linear(128, 1),
-                )
+    class Value(DeterministicMixin, Model):
+        def __init__(self, observation_space, action_space, device, **kwargs):
+            Model.__init__(self, observation_space=observation_space, action_space=action_space, device=device)
+            DeterministicMixin.__init__(self)
+            self.net = torch.nn.Sequential(
+                torch.nn.Linear(self.num_observations, 128),
+                torch.nn.ELU(),
+                torch.nn.Linear(128, 64),
+                torch.nn.ELU(),
+                torch.nn.Linear(64, 1),
+            )
 
-            def compute(self, inputs, role):
-                return self.net(inputs["states"]), {}
+        def compute(self, inputs, role):
+            return self.net(inputs["observations"]), {}
 
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+    models = {
+        "policy": Policy(env.observation_space, env.action_space, device),
+        "value": Value(env.observation_space, env.action_space, device),
+    }
+    memory = RandomMemory(memory_size=32, num_envs=args.num_envs, device=device)
 
-        # Instantiate models
-        models = {
-            "policy": Policy(env.observation_space, env.action_space, device),
-            "value": Value(env.observation_space, env.action_space, device),
-        }
+    cfg_ppo = {
+        "rollouts": 32,
+        "learning_epochs": 4,
+        "mini_batches": 4,
+        "discount_factor": 0.99,
+        "gae_lambda": 0.95,
+        "learning_rate": 1e-3,
+        "grad_norm_clip": 1.0,
+        "entropy_loss_scale": 0.005,
+        "learning_starts": 0,
+    }
 
-        # Memory
-        memory = RandomMemory(memory_size=24, num_envs=args.num_envs, device=device)
+    agent = PPO(
+        models=models, memory=memory, cfg=cfg_ppo,
+        observation_space=env.observation_space,
+        action_space=env.action_space, device=device,
+    )
 
-        # PPO config
-        cfg_ppo = PPO_DEFAULT_CONFIG.copy()
-        cfg_ppo["rollouts"] = 24
-        cfg_ppo["learning_epochs"] = 5
-        cfg_ppo["mini_batches"] = 4
-        cfg_ppo["discount_factor"] = 0.99
-        cfg_ppo["lambda"] = 0.95
-        cfg_ppo["learning_rate"] = 3e-4
-        cfg_ppo["random_timesteps"] = 0
-        cfg_ppo["learning_starts"] = 0
-        cfg_ppo["grad_norm_clip"] = 1.0
-        cfg_ppo["entropy_loss_scale"] = 0.01
+    trainer = SequentialTrainer(
+        env=env, agents=agent,
+        cfg={"timesteps": args.max_iterations * 32 * args.num_envs},
+    )
 
-        # Agent
-        agent = PPO(
-            models=models,
-            memory=memory,
-            cfg=cfg_ppo,
-            observation_space=env.observation_space,
-            action_space=env.action_space,
-            device=device,
-        )
+    print("\nStarting PPO training...", flush=True)
+    trainer.train()
 
-        # Trainer
-        trainer = SequentialTrainer(
-            env=env,
-            agents=agent,
-            cfg={"timesteps": args.max_iterations * 24 * args.num_envs},
-        )
-
-        print("\nStarting PPO training with skrl...")
-        trainer.train()
-
-        # Save model
-        agent.save("paint_roller_policy.pt")
-        print("\nModel saved: paint_roller_policy.pt")
-
-    except ImportError:
-        print("\nskrl not installed. Running random agent for testing...")
-        print("Install with: pip install skrl")
-        print("\nRunning random actions for 500 steps...")
-
-        obs, info = env.reset()
-        for step in range(500):
-            action = env.action_space.sample()
-            obs, reward, terminated, truncated, info = env.step(action)
-            if step % 50 == 0:
-                print(f"  Step {step}: reward={reward.mean():.4f}")
+    # Save
+    os.makedirs("checkpoints", exist_ok=True)
+    agent.save("checkpoints/paint_roller_trained.pt")
+    print("\nSaved: checkpoints/paint_roller_trained.pt", flush=True)
 
     env.close()
-    simulation_app.close()
-
+    app.close()
 
 if __name__ == "__main__":
     main()

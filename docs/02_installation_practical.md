@@ -91,7 +91,7 @@ Kit ファイルで DirectX モードに切り替え:
 $env:OMNI_KIT_ACCEPT_EULA="yes"
 
 # headless 学習
-D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\train_simple.py --headless --max_iterations=300
+D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\train.py --headless --max_iterations=300
 
 # GUI 付き確認
 D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\run_gui3.py
@@ -156,7 +156,7 @@ pip uninstall h5py -y && pip install --no-cache-dir h5py==3.10.0
 export OMNI_KIT_ACCEPT_EULA=yes
 
 # 8. 実行（headless必須）
-python train_simple.py --headless --num_envs=256 --max_iterations=1000
+python train.py --headless --num_envs=256 --max_iterations=1000
 ```
 
 ### AWS 固有の注意点
@@ -198,7 +198,7 @@ python train_simple.py --headless --num_envs=256 --max_iterations=1000
 $env:OMNI_KIT_ACCEPT_EULA="yes"
 
 # 学習（headless、推奨）
-D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\train_simple.py --headless --max_iterations=300
+D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\train.py --headless --max_iterations=300
 
 # GUI デモ（カメラ引き）
 D:\miniforge3\envs\isaaclab\python.exe D:\isaaclab-project\run_gui3.py
