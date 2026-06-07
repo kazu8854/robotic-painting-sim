@@ -50,6 +50,17 @@ D:\miniforge3\envs\isaaclab\python.exe train_simple.py --headless --max_iteratio
 
 # 比較デモ（学習前 vs 学習後）
 D:\miniforge3\envs\isaaclab\python.exe compare_demo.py
+
+# 比較デモ + 動画録画
+D:\miniforge3\envs\isaaclab\python.exe compare_demo.py --record
+
+# headless で動画だけ生成
+D:\miniforge3\envs\isaaclab\python.exe compare_demo.py --record --headless --output result.mp4
+```
+
+録画には `opencv-python` が必要:
+```powershell
+D:\miniforge3\envs\isaaclab\python.exe -m pip install opencv-python
 ```
 
 セットアップ手順は [docs/02_installation_practical.md](docs/02_installation_practical.md) を参照。
@@ -106,10 +117,12 @@ D:\miniforge3\envs\isaaclab\python.exe compare_demo.py
 | Doc | 内容 |
 |-----|------|
 | [インストール](docs/02_installation_practical.md) | Windows / AWS セットアップ手順 |
+| [AWS クイックスタート](docs/08_aws_quickstart.md) | 他の人がAWSで即動かす手順 |
 | [ロードマップ](docs/03_roadmap.md) | 本番までのステップと現状比較 |
 | [学習コスト](docs/06_training_cost_estimates.md) | ユースケース別の学習時間・コスト概算 |
 | [Cosmos パイプライン](docs/07_cosmos_imitation_pipeline.md) | 模倣学習の効率化構想 |
 | [学習リソース](docs/05_learning_resources.md) | 参考書籍・論文・講義リスト |
+| [FAQ](docs/09_faq_troubleshooting.md) | よくある問題と解決策 |
 
 ---
 
