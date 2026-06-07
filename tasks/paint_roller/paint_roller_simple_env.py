@@ -58,14 +58,25 @@ class PaintRollerSimpleEnv(DirectRLEnv):
 
         spawn_ground_plane("/World/ground", GroundPlaneCfg())
 
-        # Attach roller to robot hand before cloning
-        from pxr import UsdPhysics, Sdf, Gf
+        # Add roller head to handle + attach to robot hand before cloning
+        from pxr import UsdGeom, UsdPhysics, Sdf, Gf
         stage = omni.usd.get_context().get_stage()
+
+        # Roller head (blue cylinder at tip of handle, handle is along X)
+        roller_head = "/World/envs/env_0/Roller/RollerHead"
+        rh = UsdGeom.Cylinder.Define(stage, roller_head)
+        rh.GetRadiusAttr().Set(0.04)
+        rh.GetHeightAttr().Set(0.20)
+        rh.GetAxisAttr().Set("Y")
+        UsdGeom.Xformable(rh.GetPrim()).AddTranslateOp().Set(Gf.Vec3d(0.29, 0, 0))
+        UsdPhysics.CollisionAPI.Apply(rh.GetPrim())
+
+        # Fixed joint: hand -> handle (handle extends along X)
         joint = UsdPhysics.FixedJoint.Define(stage, "/World/envs/env_0/RollerAttach")
         joint.GetBody0Rel().SetTargets([Sdf.Path("/World/envs/env_0/Robot/panda_hand")])
         joint.GetBody1Rel().SetTargets([Sdf.Path("/World/envs/env_0/Roller")])
         joint.GetLocalPos0Attr().Set(Gf.Vec3f(0, 0, 0.05))
-        joint.GetLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0))
+        joint.GetLocalPos1Attr().Set(Gf.Vec3f(-0.25, 0, 0))  # grip at rear of handle
 
         self.scene.clone_environments(copy_from_source=False)
 
@@ -80,7 +91,7 @@ class PaintRollerSimpleEnv(DirectRLEnv):
             j.GetBody0Rel().SetTargets([Sdf.Path(f"/World/envs/env_{i}/Robot/panda_hand")])
             j.GetBody1Rel().SetTargets([Sdf.Path(f"/World/envs/env_{i}/Roller")])
             j.GetLocalPos0Attr().Set(Gf.Vec3f(0, 0, 0.05))
-            j.GetLocalPos1Attr().Set(Gf.Vec3f(0, 0, 0))
+            j.GetLocalPos1Attr().Set(Gf.Vec3f(-0.25, 0, 0))
 
         light_cfg = sim_utils.DomeLightCfg(intensity=2000.0, color=(0.75, 0.75, 0.75))
         light_cfg.func("/World/Light", light_cfg)

@@ -57,7 +57,7 @@ class PaintRollerEnvCfg(DirectRLEnvCfg):
         prim_path="/World/envs/env_.*/Robot"
     )
 
-    # Wall at reachable distance
+    # Wall at reachable distance (accounting for 50cm handle + roller)
     wall_cfg: RigidObjectCfg = RigidObjectCfg(
         prim_path="/World/envs/env_.*/Wall",
         spawn=sim_utils.CuboidCfg(
@@ -66,23 +66,23 @@ class PaintRollerEnvCfg(DirectRLEnvCfg):
             collision_props=sim_utils.CollisionPropertiesCfg(),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.95, 0.95, 0.9)),
         ),
-        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.5, 0.0, 0.4)),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.91, 0.0, 0.7)),
     )
 
-    # Roller tool (short handle, directly at EE)
+    # Roller tool (handle 50cm + roller head at tip)
     roller_cfg: RigidObjectCfg = RigidObjectCfg(
         prim_path="/World/envs/env_.*/Roller",
         spawn=sim_utils.CylinderCfg(
-            radius=0.03,
-            height=0.15,
-            axis="Y",
+            radius=0.012,
+            height=0.50,
+            axis="X",
             rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=False),
-            mass_props=sim_utils.MassPropertiesCfg(mass=0.1),
+            mass_props=sim_utils.MassPropertiesCfg(mass=0.4),
             collision_props=sim_utils.CollisionPropertiesCfg(),
             activate_contact_sensors=True,
-            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.2, 0.4, 0.9)),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.5, 0.5, 0.5), metallic=0.8),
         ),
-        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.45, 0.0, 0.4)),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.55, 0.0, 0.6)),
     )
 
     contact_sensor_cfg: ContactSensorCfg = ContactSensorCfg(
