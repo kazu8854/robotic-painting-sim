@@ -115,4 +115,13 @@ D:\miniforge3\envs\isaaclab\python.exe compare_demo.py
 
 ## License
 
-TBD
+MIT License. See [LICENSE](LICENSE).
+
+---
+
+## Disclaimer
+
+- 本プロジェクトは研究・学習目的のプロトタイプです。実機への適用には十分な安全検証が必要です。
+- NVIDIA Isaac Sim / Isaac Lab の利用には [NVIDIA Omniverse License Agreement](https://docs.omniverse.nvidia.com/platform/latest/common/NVIDIA_Omniverse_License_Agreement.html) への同意が必要です。
+- 学習済みモデルの性能は環境設定・ハイパーパラメータに依存し、実環境での動作を保証するものではありません。
+- 塗装作業に関する物理パラメータ（粘度、摩擦等）は簡易的な近似値であり、実際の材料特性とは異なる場合があります。
